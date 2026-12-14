@@ -60,11 +60,16 @@ defmodule Guardian.Token.Jwt.Verify do
   def verify_claim(mod, "auth_time", %{"auth_time" => auth_time} = claims, opts) do
     max_age = opts[:max_age] || mod.config(:max_age)
 
-    cond do
-      max_age == nil -> {:ok, claims}
-      Verify.time_within_drift?(mod, auth_time) -> {:ok, claims}
-      Guardian.timestamp() <= auth_time + Guardian.ttl_to_seconds(max_age) -> {:ok, claims}
-      true -> {:error, :token_expired}
+    if max_age == nil do
+      {:ok, claims}
+    else
+      deadline = auth_time + Guardian.ttl_to_seconds(max_age)
+
+      if Verify.time_within_drift?(mod, deadline) || Guardian.timestamp() <= deadline do
+        {:ok, claims}
+      else
+        {:error, :token_expired}
+      end
     end
   end
 
