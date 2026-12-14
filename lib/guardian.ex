@@ -529,6 +529,8 @@ defmodule Guardian do
   """
 
   @spec stringify_keys(map | list | any) :: map | list | any
+  def stringify_keys(%_{} = struct), do: struct
+
   def stringify_keys(map) when is_map(map) do
     for {k, v} <- map, into: %{}, do: {to_string(k), stringify_keys(v)}
   end
