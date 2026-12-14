@@ -241,13 +241,17 @@ defmodule Guardian.Token.Jwt do
 
   Return an map with keys: `headers` and `claims`.
   """
-  def peek(_mod, nil), do: nil
-
-  def peek(_mod, token) do
+  def peek(_mod, token) when is_binary(token) do
     %{headers: JWT.peek_protected(token).fields, claims: JWT.peek_payload(token).fields}
   rescue
     ArgumentError -> nil
+    ErlangError -> nil
+    FunctionClauseError -> nil
+    MatchError -> nil
+    CaseClauseError -> nil
   end
+
+  def peek(_mod, _token), do: nil
 
   @doc """
   Generate unique token id.
